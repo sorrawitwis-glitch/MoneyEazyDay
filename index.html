@@ -1183,7 +1183,142 @@
 
       function todayISO() {
         const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }  function currentYM() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }  function save() { setStore(STORAGE_KEY, JSON.stringify(state)); }  function openModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); }  function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }  function openConfirm(msg, onYes) { document.getElementById('confirmModalMessage').textContent = msg; const btn = document.getElementById('confirmModalYesBtn'); btn.onclick = function () { closeModal('confirmModal'); onYes(); }; openModal('confirmModal'); }  function applyPreset(type, silent) { const today = todayISO(); const day = new Date().getDate();  if (type === 'student') { state.profileName = 'นักศึกษา'; state.periodMode = 'weekly'; state.weeklyBudget = 1500; state.monthlyBudget = 6500; state.cycleStartDay = 1; state.categories = [ { id: 'c1', name: 'ค่าอาหาร/เครื่องดื่ม', icon: '🍜', type: 'expense' }, { id: 'c2', name: 'ค่าเดินทาง/วิน/รถเมล์', icon: '🚌', type: 'expense' }, { id: 'c3', name: 'ค่าหอพัก/น้ำไฟ', icon: '🏠', type: 'expense' }, { id: 'c4', name: 'ค่าชีท/อุปกรณ์เรียน', icon: '📚', type: 'expense' }, { id: 'c5', name: 'ค่าเน็ต/โทรศัพท์', icon: '📱', type: 'expense' }, { id: 'c6', name: 'ของใช้/สังสรรค์', icon: '🛍️', type: 'expense' }, { id: 'i1', name: 'เงินจากที่บ้าน', icon: '💰', type: 'income' }, { id: 'i2', name: 'รายได้พาร์ทไทม์', icon: '💼', type: 'income' } ]; state.bills = [ { id: 'b1', name: 'ค่าอินเทอร์เน็ตมือถือ', amount: 299, dueDay: day, categoryId: 'c5', paidMonths: [] }, { id: 'b2', name: 'ค่าหอพักประจำเดือน', amount: 3500, dueDay: Math.min(28, day + 3), categoryId: 'c3', paidMonths: [] } ]; state.transactions = [ { id: 't1', type: 'income', amount: 1500, categoryId: 'i1', date: today, note: 'งบรายสัปดาห์' }, { id: 't2', type: 'expense', amount: 65, categoryId: 'c1', date: today, note: 'ข้าวกะเพราไก่ไข่ต้ม' }, { id: 't3', type: 'expense', amount: 30, categoryId: 'c2', date: today, note: 'ค่ารถเดินทางไปเรียน' } ]; } else if (type === 'office') { state.profileName = 'พนักงานออฟฟิศ'; state.periodMode = 'monthly'; state.weeklyBudget = 2500; state.monthlyBudget = 15000; state.cycleStartDay = 25; state.categories = [ { id: 'c1', name: 'อาหาร & กาแฟ', icon: '☕', type: 'expense' }, { id: 'c2', name: 'เดินทาง/BTS/น้ำมัน', icon: '🚆', type: 'expense' }, { id: 'c3', name: 'ค่าห้อง/ผ่อนที่พัก', icon: '🏢', type: 'expense' }, { id: 'c4', name: 'บิล/บัตรเครดิต', icon: '💳', type: 'expense' }, { id: 'c5', name: 'ออมเงิน/ลงทุน', icon: '📈', type: 'expense' }, { id: 'c6', name: 'ช้อปปิ้ง/ไลฟ์สไตล์', icon: '🛍️', type: 'expense' }, { id: 'i1', name: 'เงินเดือน', icon: '💵', type: 'income' }, { id: 'i2', name: 'OT / โบนัส / เสริม', icon: '✨', type: 'income' } ]; state.bills = [ { id: 'b1', name: 'ค่าอินเทอร์เน็ตไฟเบอร์', amount: 590, dueDay: day, categoryId: 'c4', paidMonths: [] }, { id: 'b2', name: 'ค่าผ่อนคอนโด/ค่าเช่า', amount: 7500, dueDay: 28, categoryId: 'c3', paidMonths: [] } ]; state.transactions = [ { id: 't1', type: 'income', amount: 28000, categoryId: 'i1', date: today, note: 'เงินเดือนเข้า' }, { id: 't2', type: 'expense', amount: 120, categoryId: 'c1', date: today, note: 'ข้าวกลางวัน + กาแฟ' }, { id: 't3', type: 'expense', amount: 88, categoryId: 'c2', date: today, note: 'ค่าเดินทาง BTS' } ]; } else if (type === 'general') { state.profileName = 'คนทั่วไป/อิสระ'; state.periodMode = 'monthly'; state.weeklyBudget = 2000; state.monthlyBudget = 10000; state.cycleStartDay = 1; state.categories = [ { id: 'c1', name: 'อาหารและเครื่องดื่ม', icon: '🍜', type: 'expense' }, { id: 'c2', name: 'ค่าเดินทาง', icon: '🛵', type: 'expense' }, { id: 'c3', name: 'ค่าน้ำ/ค่าไฟ/ค่าเน็ต', icon: '💡', type: 'expense' }, { id: 'c4', name: 'ของใช้ในบ้าน/ส่วนตัว', icon: '🧴', type: 'expense' }, { id: 'c5', name: 'สุขภาพ/ออกกำลังกาย', icon: '💪', type: 'expense' }, { id: 'i1', name: 'รายรับหลัก', icon: '💰', type: 'income' }, { id: 'i2', name: 'งานฟรีแลนซ์/ขายของ', icon: '🚀', type: 'income' } ]; state.bills = [ { id: 'b1', name: 'ค่าโทรศัพท์รายเดือน', amount: 399, dueDay: day, categoryId: 'c3', paidMonths: [] } ]; state.transactions = [ { id: 't1', type: 'income', amount: 12000, categoryId: 'i1', date: today, note: 'รายรับตั้งต้น' }, { id: 't2', type: 'expense', amount: 85, categoryId: 'c1', date: today, note: 'ค่าอาหาร' } ]; } else { state.profileName = 'กำหนดเอง'; state.periodMode = 'weekly'; state.weeklyBudget = 2000; state.monthlyBudget = 8000; state.cycleStartDay = 1; state.categories = [ { id: 'c1', name: 'ค่าอาหาร', icon: '🍜', type: 'expense' }, { id: 'c2', name: 'ค่าเดินทาง', icon: '🚌', type: 'expense' }, { id: 'c3', name: 'บิล/ค่าใช้จ่ายประจำ', icon: '🧾', type: 'expense' }, { id: 'i1', name: 'รายรับ', icon: '💰', type: 'income' } ]; state.bills = []; state.transactions = []; }  state.initialized = true; save(); if (!silent) { closeModal('profileModal'); showToast(`เปลี่ยนเป็นโหมด "${state.profileName}" เรียบร้อย`);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function currentYM() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function getNextDueDay(baseDate, offsetDays) {
+        const target = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + offsetDays);
+        const daysInTargetMonth = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+        return Math.min(daysInTargetMonth, target.getDate());
+      }
+
+      function save() {
+        setStore(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      function openConfirm(msg, onYes) {
+        document.getElementById('confirmModalMessage').textContent = msg;
+        const btn = document.getElementById('confirmModalYesBtn');
+        btn.onclick = function () {
+          closeModal('confirmModal');
+          onYes();
+        };
+        openModal('confirmModal');
+      }
+
+      function applyPreset(type, silent) {
+        const now = new Date();
+        const today = todayISO();
+        const day = now.getDate();
+
+        if (type === 'student') {
+          state.profileName = 'นักศึกษา';
+          state.periodMode = 'weekly';
+          state.weeklyBudget = 1500;
+          state.monthlyBudget = 6500;
+          state.cycleStartDay = 1;
+          state.categories = [
+            { id: 'c1', name: 'ค่าอาหาร/เครื่องดื่ม', icon: '🍜', type: 'expense' },
+            { id: 'c2', name: 'ค่าเดินทาง/วิน/รถเมล์', icon: '🚌', type: 'expense' },
+            { id: 'c3', name: 'ค่าหอพัก/น้ำไฟ', icon: '🏠', type: 'expense' },
+            { id: 'c4', name: 'ค่าชีท/อุปกรณ์เรียน', icon: '📚', type: 'expense' },
+            { id: 'c5', name: 'ค่าเน็ต/โทรศัพท์', icon: '📱', type: 'expense' },
+            { id: 'c6', name: 'ของใช้/สังสรรค์', icon: '🛍️', type: 'expense' },
+            { id: 'i1', name: 'เงินจากที่บ้าน', icon: '💰', type: 'income' },
+            { id: 'i2', name: 'รายได้พาร์ทไทม์', icon: '💼', type: 'income' }
+          ];
+          state.bills = [
+            { id: 'b1', name: 'ค่าอินเทอร์เน็ตมือถือ', amount: 299, dueDay: day, categoryId: 'c5', paidMonths: [] },
+            { id: 'b2', name: 'ค่าหอพักประจำเดือน', amount: 3500, dueDay: getNextDueDay(now, 3), categoryId: 'c3', paidMonths: [] }
+          ];
+          state.transactions = [
+            { id: 't1', type: 'income', amount: 1500, categoryId: 'i1', date: today, note: 'งบรายสัปดาห์' },
+            { id: 't2', type: 'expense', amount: 65, categoryId: 'c1', date: today, note: 'ข้าวกะเพราไก่ไข่ต้ม' },
+            { id: 't3', type: 'expense', amount: 30, categoryId: 'c2', date: today, note: 'ค่ารถเดินทางไปเรียน' }
+          ];
+        } else if (type === 'office') {
+          state.profileName = 'พนักงานออฟฟิศ';
+          state.periodMode = 'monthly';
+          state.weeklyBudget = 2500;
+          state.monthlyBudget = 15000;
+          state.cycleStartDay = 25;
+          state.categories = [
+            { id: 'c1', name: 'อาหาร & กาแฟ', icon: '☕', type: 'expense' },
+            { id: 'c2', name: 'เดินทาง/BTS/น้ำมัน', icon: '🚆', type: 'expense' },
+            { id: 'c3', name: 'ค่าห้อง/ผ่อนที่พัก', icon: '🏢', type: 'expense' },
+            { id: 'c4', name: 'บิล/บัตรเครดิต', icon: '💳', type: 'expense' },
+            { id: 'c5', name: 'ออมเงิน/ลงทุน', icon: '📈', type: 'expense' },
+            { id: 'c6', name: 'ช้อปปิ้ง/ไลฟ์สไตล์', icon: '🛍️', type: 'expense' },
+            { id: 'i1', name: 'เงินเดือน', icon: '💵', type: 'income' },
+            { id: 'i2', name: 'OT / โบนัส / เสริม', icon: '✨', type: 'income' }
+          ];
+          state.bills = [
+            { id: 'b1', name: 'ค่าอินเทอร์เน็ตไฟเบอร์', amount: 590, dueDay: day, categoryId: 'c4', paidMonths: [] },
+            { id: 'b2', name: 'ค่าผ่อนคอนโด/ค่าเช่า', amount: 7500, dueDay: 28, categoryId: 'c3', paidMonths: [] }
+          ];
+          state.transactions = [
+            { id: 't1', type: 'income', amount: 28000, categoryId: 'i1', date: today, note: 'เงินเดือนเข้า' },
+            { id: 't2', type: 'expense', amount: 120, categoryId: 'c1', date: today, note: 'ข้าวกลางวัน + กาแฟ' },
+            { id: 't3', type: 'expense', amount: 88, categoryId: 'c2', date: today, note: 'ค่าเดินทาง BTS' }
+          ];
+        } else if (type === 'general') {
+          state.profileName = 'คนทั่วไป/อิสระ';
+          state.periodMode = 'monthly';
+          state.weeklyBudget = 2000;
+          state.monthlyBudget = 10000;
+          state.cycleStartDay = 1;
+          state.categories = [
+            { id: 'c1', name: 'อาหารและเครื่องดื่ม', icon: '🍜', type: 'expense' },
+            { id: 'c2', name: 'ค่าเดินทาง', icon: '🛵', type: 'expense' },
+            { id: 'c3', name: 'ค่าน้ำ/ค่าไฟ/ค่าเน็ต', icon: '💡', type: 'expense' },
+            { id: 'c4', name: 'ของใช้ในบ้าน/ส่วนตัว', icon: '🧴', type: 'expense' },
+            { id: 'c5', name: 'สุขภาพ/ออกกำลังกาย', icon: '💪', type: 'expense' },
+            { id: 'i1', name: 'รายรับหลัก', icon: '💰', type: 'income' },
+            { id: 'i2', name: 'งานฟรีแลนซ์/ขายของ', icon: '🚀', type: 'income' }
+          ];
+          state.bills = [
+            { id: 'b1', name: 'ค่าโทรศัพท์รายเดือน', amount: 399, dueDay: day, categoryId: 'c3', paidMonths: [] }
+          ];
+          state.transactions = [
+            { id: 't1', type: 'income', amount: 12000, categoryId: 'i1', date: today, note: 'รายรับตั้งต้น' },
+            { id: 't2', type: 'expense', amount: 85, categoryId: 'c1', date: today, note: 'ค่าอาหาร' }
+          ];
+        } else {
+          state.profileName = 'กำหนดเอง';
+          state.periodMode = 'weekly';
+          state.weeklyBudget = 2000;
+          state.monthlyBudget = 8000;
+          state.cycleStartDay = 1;
+          state.categories = [
+            { id: 'c1', name: 'ค่าอาหาร', icon: '🍜', type: 'expense' },
+            { id: 'c2', name: 'ค่าเดินทาง', icon: '🚌', type: 'expense' },
+            { id: 'c3', name: 'บิล/ค่าใช้จ่ายประจำ', icon: '🧾', type: 'expense' },
+            { id: 'i1', name: 'รายรับ', icon: '💰', type: 'income' }
+          ];
+          state.bills = [];
+          state.transactions = [];
+        }
+
+        state.initialized = true;
+        save();
+        if (!silent) {
+          closeModal('profileModal');
+          showToast(`เปลี่ยนเป็นโหมด "${state.profileName}" เรียบร้อย`);
         }
         renderAll();
       }
@@ -1227,4 +1362,733 @@
             start, end, daysLeft,
             budget: Number(state.weeklyBudget) || 0,
             title: 'งบคงเหลือสัปดาห์นี้ (จ.–อา.)',
-            label: `${start.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} –${end.toLocaleDateString('th-
+            label: `${start.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}`
+          };
+        } else {
+          const sDay = Math.min(28, Math.max(1, Number(state.cycleStartDay) || 1));
+          let y = now.getFullYear();
+          let m = now.getMonth();
+          if (now.getDate() < sDay) {
+            m -= 1;
+            if (m < 0) { m = 11; y -= 1; }
+          }
+          const start = new Date(y, m, sDay, 0, 0, 0, 0);
+          const end = new Date(new Date(y, m + 1, sDay, 0, 0, 0, 0).getTime() - 1);
+          const endMid = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+          const daysLeft = Math.max(1, Math.floor((endMid - todayMid) / msDay) + 1);
+          return {
+            start, end, daysLeft,
+            budget: Number(state.monthlyBudget) || 0,
+            title: `งบคงเหลือรอบเดือนนี้ (เริ่มวันที่ ${sDay})`,
+            label: `${start.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}`
+          };
+        }
+      }
+
+      function markBillPaid(billId) {
+        const b = state.bills.find(x => x.id === billId);
+        if (!b) return;
+        const ym = currentYM();
+        if (!b.paidMonths) b.paidMonths = [];
+        if (!b.paidMonths.includes(ym)) b.paidMonths.push(ym);
+        state.transactions.unshift({
+          id: 'tx_' + Date.now(),
+          type: 'expense',
+          amount: Number(b.amount),
+          categoryId: b.categoryId || (state.categories.find(c => c.type === 'expense')?.id || 'c1'),
+          date: todayISO(),
+          note: `จ่ายบิล: ${b.name}`
+        });
+        save();
+        renderAll();
+        showToast(`บันทึกจ่าย "${b.name}" เรียบร้อย`);
+      }
+
+      function unmarkBillPaid(billId) {
+        const b = state.bills.find(x => x.id === billId);
+        if (!b) return;
+        const ym = currentYM();
+        b.paidMonths = (b.paidMonths || []).filter(m => m !== ym);
+        save();
+        renderAll();
+        showToast(`ยกเลิกสถานะจ่ายแล้วของ "${b.name}"`);
+      }
+
+      function downloadICS(billId) {
+        const b = state.bills.find(x => x.id === billId);
+        if (!b) return;
+        const now = new Date();
+        const d = String(Math.min(28, b.dueDay)).padStart(2, '0');
+        const dtStart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${d}T083000`;
+        const dtStamp = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        const ics = [
+          'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MoneyEazyDay//TH', 'BEGIN:VEVENT',
+          `UID:bill-${b.id}@moneyeazyday.app`, `DTSTAMP:${dtStamp}`, `DTSTART:${dtStart}`,
+          `RRULE:FREQ=MONTHLY;BYMONTHDAY=${Math.min(28, b.dueDay)}`,
+          `SUMMARY:[MoneyEazyDay] จ่ายบิล: ${b.name} (${money(b.amount)} บาท)`,
+          'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', `DESCRIPTION:ต้องจ่าย ${b.name} วันนี้!`, 'END:VALARM',
+          'END:VEVENT', 'END:VCALENDAR'
+        ].join('\r\n');
+        const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `MoneyEazyDay-${b.name}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function renderAlerts() {
+        const box = document.getElementById('billAlertContainer');
+        const dot = document.getElementById('navBillDot');
+        const todayD = new Date().getDate();
+        const ym = currentYM();
+        const list = [];
+
+        state.bills.forEach(b => {
+          if ((b.paidMonths || []).includes(ym)) return;
+          const diff = b.dueDay - todayD;
+          if (diff === 0) list.push({ b, urgent: true, text: `แจ้งเตือน: ${b.name} ต้องจ่ายวันนี้!` });
+          else if (diff > 0 && diff <= 3) list.push({ b, urgent: false, text: `ใกล้ครบกำหนด: ${b.name} (อีก ${diff} วัน)` });
+          else if (diff < 0) list.push({ b, urgent: true, text: `เลยกำหนดชำระ: ${b.name} (วันที่ ${b.dueDay})` });
+        });
+
+        if (list.length === 0) {
+          box.classList.add('hidden');
+          dot.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        dot.classList.remove('hidden');
+        box.innerHTML = list.map(it => `
+          <div class="bill-alert ${it.urgent ? 'urgent' : 'soon'}">
+            <div style="display:flex; align-items:flex-start; gap:10px;">
+              <span style="font-size:20px;">⏰</span>
+              <div>
+                <div style="font-size:12px; font-weight:700;">${esc(it.text)}</div>
+                <div style="font-size:11px; opacity:0.9; margin-top:2px;">ยอดชำระ <strong>${money(it.b.amount)} ฿</strong></div>
+              </div>
+            </div>
+            <button type="button" data-paybill="${it.b.id}" class="btn-pay-now">กดจ่ายแล้ว ✓</button>
+          </div>
+        `).join('');
+      }
+
+      function renderTxRow(tx, canDel) {
+        const cat = state.categories.find(c => c.id === tx.categoryId) || { name: 'ทั่วไป', icon: '🏷️' };
+        const isInc = tx.type === 'income';
+        return `
+          <div class="tx-row">
+            <div class="tx-left">
+              <div class="tx-icon ${isInc ? 'inc' : ''}">${esc(cat.icon)}</div>
+              <div style="min-width:0;">
+                <div class="tx-title">${esc(tx.note || cat.name)}</div>
+                <div class="muted-xs">${esc(cat.name)} • ${esc(tx.date || '')}</div>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="${isInc ? 'text-green' : 'text-red'}" style="font-size:13px; font-weight:700;">
+                ${isInc ? '+' : '-'}${money(tx.amount)} ฿
+              </span>
+              ${canDel ? `<button type="button" data-deltx="${tx.id}" style="color:var(--slate-400); font-size:13px; padding:4px;">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDashboard() {
+        const p = getPeriodRange();
+        document.getElementById('btnPeriodWeekly').className = state.periodMode === 'weekly' ? 'period-btn active' : 'period-btn';
+        document.getElementById('btnPeriodMonthly').className = state.periodMode === 'monthly' ? 'period-btn active' : 'period-btn';
+
+        document.getElementById('periodTitle').textContent = p.title;
+        document.getElementById('periodRangeLabel').textContent = p.label;
+
+        const pTxs = state.transactions.filter(t => {
+          if (!t.date) return false;
+          const d = new Date(t.date + 'T12:00:00');
+          return d >= p.start && d <= p.end;
+        });
+
+        const inc = pTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+        const exp = pTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+        const net = inc - exp;
+        const rem = p.budget - exp;
+        const safeDay = Math.max(0, rem) / p.daysLeft;
+
+        const remEl = document.getElementById('remainingBudgetAmount');
+        remEl.textContent = money(rem);
+        remEl.className = rem < 0 ? 'budget-big over' : 'budget-big';
+        document.getElementById('totalBudgetAmount').textContent = `${money(p.budget)} ฿`;
+
+        const pct = p.budget > 0 ? Math.min(100, Math.round((exp / p.budget) * 100)) : 0;
+        const bar = document.getElementById('budgetProgressBar');
+        bar.style.width = `${pct}%`;
+        bar.className = `progress-fill ${pct < 70 ? '' : pct <= 90 ? 'warn' : 'danger'}`;
+
+        document.getElementById('budgetUsedText').textContent = `ใช้ไป ${money(exp)} ฿ (${pct}%)`;
+        document.getElementById('daysLeftText').textContent = `เหลืออีก ${p.daysLeft} วัน`;
+        document.getElementById('dailySafeAmount').textContent = money(Math.floor(safeDay));
+
+        document.getElementById('periodIncomeText').textContent = `+${money(inc)} ฿`;
+        document.getElementById('periodExpenseText').textContent = `-${money(exp)} ฿`;
+        const netEl = document.getElementById('periodNetText');
+        netEl.textContent = `${net >= 0 ? '+' : ''}${money(net)} ฿`;
+        netEl.style.color = net < 0 ? 'var(--rose-600)' : 'var(--slate-800)';
+
+        const byCat = {};
+        pTxs.filter(t => t.type === 'expense').forEach(t => {
+          byCat[t.categoryId] = (byCat[t.categoryId] || 0) + Number(t.amount);
+        });
+        const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+        const bdEl = document.getElementById('categoryBreakdownList');
+        bdEl.innerHTML = sorted.length === 0
+          ? `<div class="muted-xs" style="text-align:center; padding:16px 0;">ยังไม่มีรายการรายจ่ายในรอบนี้</div>`
+          : sorted.map(([cid, amt]) => {
+              const cat = state.categories.find(c => c.id === cid) || { name: 'อื่นๆ', icon: '🏷️' };
+              const share = exp > 0 ? Math.round((amt / exp) * 100) : 0;
+              return `
+                <div class="cat-bar-item">
+                  <div class="cat-bar-top">
+                    <span style="font-weight:600; color:var(--slate-700);">${esc(cat.icon)} ${esc(cat.name)}</span>
+                    <span style="font-weight:700; color:var(--slate-700);">${money(amt)} ฿ <span class="muted-xs" style="font-weight:400;">(${share}%)</span></span>
+                  </div>
+                  <div class="progress-track" style="height:8px; margin-top:4px;">
+                    <div class="progress-fill" style="width:${share}%;"></div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        const recent = state.transactions.slice(0, 5);
+        document.getElementById('recentTransactionsList').innerHTML = recent.length === 0
+          ? `<div class="muted-xs" style="text-align:center; padding:16px 0;">กดปุ่ม + ด้านล่างเพื่อเริ่มบันทึกรายการแรก</div>`
+          : recent.map(t => renderTxRow(t, false)).join('');
+      }
+
+      function renderHistory() {
+        const fType = document.getElementById('historyFilterType').value;
+        const kw = document.getElementById('historySearchInput').value.trim().toLowerCase();
+        const filtered = state.transactions.filter(t => {
+          if (fType !== 'all' && t.type !== fType) return false;
+          if (kw) {
+            const cat = state.categories.find(c => c.id === t.categoryId);
+            if (!`${t.note || ''} ${cat ? cat.name : ''}`.toLowerCase().includes(kw)) return false;
+          }
+          return true;
+        });
+        document.getElementById('fullTransactionsList').innerHTML = filtered.length === 0
+          ? `<div class="muted-xs" style="text-align:center; padding:24px 0;">ไม่พบรายการที่ค้นหา</div>`
+          : filtered.map(t => renderTxRow(t, true)).join('');
+      }
+
+      function renderBills() {
+        const ym = currentYM();
+        const todayD = new Date().getDate();
+        document.getElementById('totalMonthlyBillsText').textContent = `${money(state.bills.reduce((s, b) => s + Number(b.amount), 0))} ฿`;
+        const box = document.getElementById('billsListContainer');
+        if (state.bills.length === 0) {
+          box.innerHTML = `<div class="muted-xs" style="text-align:center; padding:24px 0;">ยังไม่มีบิลแจ้งเตือน กด "+ เพิ่มบิล" ด้านบนได้เลย</div>`;
+          return;
+        }
+        box.innerHTML = state.bills.slice().sort((a, b) => a.dueDay - b.dueDay).map(b => {
+          const isPaid = (b.paidMonths || []).includes(ym);
+          const diff = b.dueDay - todayD;
+          let badge = `<span class="badge" style="background:var(--emerald-50); color:var(--emerald-700);">วันที่ ${b.dueDay} (อีก ${diff} วัน)</span>`;
+          if (isPaid) badge = `<span class="badge" style="background:var(--emerald-100); color:var(--emerald-700);">✓ จ่ายแล้วเดือนนี้</span>`;
+          else if (diff === 0) badge = `<span class="badge" style="background:var(--amber-500); color:#fff;">⚠️ จ่ายวันนี้!</span>`;
+          else if (diff < 0) badge = `<span class="badge" style="background:var(--rose-100); color:var(--rose-600);">เลยกำหนด (วันที่ ${b.dueDay})</span>`;
+
+          return `
+            <div style="padding:14px; border-radius:16px; border:1px solid var(--slate-200); background:${isPaid ? 'var(--slate-50)' : '#fff'};">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span style="font-size:14px; font-weight:700;">${esc(b.name)}</span>
+                    ${badge}
+                  </div>
+                  <div style="font-size:12px; font-weight:700; color:var(--slate-600); margin-top:4px;">${money(b.amount)} บาท / เดือน</div>
+                </div>
+                <button type="button" data-delbill="${b.id}" style="color:var(--slate-400); font-size:12px; padding:2px 6px;">ลบ</button>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--slate-100);">
+                ${isPaid
+                  ? `<button type="button" data-unpaybill="${b.id}" style="flex:1; background:var(--slate-200); color:var(--slate-700); font-size:12px; font-weight:600; padding:7px; border-radius:10px;">ยกเลิกสถานะจ่ายแล้ว</button>`
+                  : `<button type="button" data-paybill="${b.id}" style="flex:1; background:var(--emerald-600); color:#fff; font-size:12px; font-weight:700; padding:7px; border-radius:10px;">กดจ่ายแล้ว ✓</button>`}
+                <button type="button" data-icsbill="${b.id}" style="background:var(--slate-100); color:var(--slate-700); font-size:12px; font-weight:600; padding:7px 12px; border-radius:10px;">📅 ปฏิทิน .ics</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderSettings() {
+        document.getElementById('settingWeeklyBudget').value = state.weeklyBudget;
+        document.getElementById('settingMonthlyBudget').value = state.monthlyBudget;
+        const sel = document.getElementById('settingCycleStartDay');
+        if (sel.options.length === 0) {
+          for (let d = 1; d <= 28; d++) {
+            const opt = document.createElement('option');
+            opt.value = d;
+            opt.textContent = d === 1 ? 'วันที่ 1 ของเดือน (ปฏิทินปกติ)' : `วันที่ ${d} ของเดือน`;
+            sel.appendChild(opt);
+          }
+        }
+        sel.value = state.cycleStartDay;
+
+        document.getElementById('settingsCategoryList').innerHTML = state.categories.map(c => `
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:var(--slate-50); border-radius:12px; border:1px solid var(--slate-200);">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:18px;">${esc(c.icon)}</span>
+              <div>
+                <div style="font-size:13px; font-weight:700;">${esc(c.name)}</div>
+                <div style="font-size:10px; color:${c.type === 'income' ? 'var(--emerald-600)' : 'var(--rose-600)'};">${c.type === 'income' ? 'หมวดรายรับ' : 'หมวดรายจ่าย'}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" data-editcat="${c.id}" style="background:#fff; border:1px solid var(--slate-200); font-size:11px; font-weight:600; padding:5px 10px; border-radius:8px; color:var(--slate-700);">แก้ไข</button>
+              <button type="button" data-delcat="${c.id}" style="background:var(--rose-50); font-size:11px; font-weight:600; padding:5px 10px; border-radius:8px; color:var(--rose-600);">ลบ</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        document.getElementById('headerDateText').textContent = new Date().toLocaleDateString('th-TH', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        });
+        document.getElementById('profileBadge').textContent = state.profileName;
+        renderAlerts();
+        renderDashboard();
+        renderHistory();
+        renderBills();
+        renderSettings();
+      }
+
+      function switchTab(tab) {
+        ['dashboard', 'history', 'bills', 'settings'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.add('hidden');
+          document.getElementById(`nav-${t}`).classList.remove('active');
+        });
+        document.getElementById(`tab-${tab}`).classList.remove('hidden');
+        document.getElementById(`nav-${tab}`).classList.add('active');
+      }
+
+      function renderTxCatGrid(cats) {
+        const grid = document.getElementById('txCategoryGrid');
+        if (!cats || cats.length === 0) {
+          grid.innerHTML = `<div class="muted-xs" style="grid-column:1/-1; text-align:center; padding:10px;">ยังไม่มีหมวดหมู่ประเภทนี้</div>`;
+          return;
+        }
+        grid.innerHTML = cats.map(c => `
+          <button type="button" data-pickcat="${c.id}" class="cat-option ${c.id === selectedCatId ? 'selected' : ''}">
+            <div style="font-size:18px;">${esc(c.icon)}</div>
+            <div style="font-size:11px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(c.name)}</div>
+          </button>
+        `).join('');
+      }
+
+      function setTxType(type) {
+        currentTxType = type;
+        const expBtn = document.getElementById('txTypeExpenseBtn');
+        const incBtn = document.getElementById('txTypeIncomeBtn');
+        if (type === 'expense') {
+          expBtn.style.background = 'var(--rose-500)';
+          expBtn.style.color = '#fff';
+          incBtn.style.background = 'transparent';
+          incBtn.style.color = 'var(--slate-600)';
+        } else {
+          incBtn.style.background = 'var(--emerald-600)';
+          incBtn.style.color = '#fff';
+          expBtn.style.background = 'transparent';
+          expBtn.style.color = 'var(--slate-600)';
+        }
+        const cats = state.categories.filter(c => c.type === type);
+        selectedCatId = cats.length > 0 ? cats[0].id : '';
+        renderTxCatGrid(cats);
+      }
+
+      function openTxModal() {
+        document.getElementById('txAmountInput').value = '';
+        document.getElementById('txNoteInput').value = '';
+        document.getElementById('txDateInput').value = todayISO();
+        calcExpr = '';
+        document.getElementById('calcExpressionDisplay').textContent = '';
+        document.getElementById('calcResultDisplay').textContent = '0';
+        document.getElementById('calculatorBox').classList.add('hidden');
+        setTxType('expense');
+        openModal('transactionModal');
+      }
+
+      function evalCalc() {
+        if (!calcExpr) return;
+        const safe = calcExpr.replace(/[^0-9+\-*/.]/g, '');
+        if (!safe) return;
+        try {
+          const val = Function('"use strict";return (' + safe + ')')();
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            const rounded = Math.round(val * 100) / 100;
+            document.getElementById('calcResultDisplay').textContent = rounded;
+            document.getElementById('txAmountInput').value = rounded;
+            calcExpr = String(rounded);
+          }
+        } catch (e) {
+          showToast('รูปแบบตัวเลขไม่ถูกต้อง');
+        }
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+        });
+
+        ['dashboard', 'history', 'bills', 'settings'].forEach(t => {
+          document.getElementById(`nav-${t}`).addEventListener('click', () => switchTab(t));
+        });
+
+        document.getElementById('btnSeeAllHistory').addEventListener('click', () => switchTab('history'));
+        document.getElementById('btnAddTxFab').addEventListener('click', openTxModal);
+
+        document.getElementById('btnPeriodWeekly').addEventListener('click', () => {
+          state.periodMode = 'weekly';
+          save();
+          renderDashboard();
+        });
+        document.getElementById('btnPeriodMonthly').addEventListener('click', () => {
+          state.periodMode = 'monthly';
+          save();
+          renderDashboard();
+        });
+
+        document.getElementById('btnOpenMode').addEventListener('click', () => openModal('profileModal'));
+        document.querySelectorAll('[data-preset]').forEach(btn => {
+          btn.addEventListener('click', () => applyPreset(btn.getAttribute('data-preset'), false));
+        });
+
+        document.getElementById('btnNotify').addEventListener('click', () => {
+          if (!('Notification' in window)) {
+            showToast('เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน');
+            return;
+          }
+          if (Notification.permission === 'granted') {
+            new Notification('MoneyEazyDay', { body: 'เปิดการแจ้งเตือนบิลและงบประมาณไว้แล้วครับ' });
+            showToast('เปิดการแจ้งเตือนไว้แล้ว');
+          } else {
+            Notification.requestPermission().then(p => {
+              showToast(p === 'granted' ? 'อนุญาตการแจ้งเตือนเรียบร้อย' : 'ไม่ได้อนุญาตการแจ้งเตือน');
+            });
+          }
+        });
+
+        document.getElementById('btnQuickBudget').addEventListener('click', () => {
+          const isWeekly = state.periodMode === 'weekly';
+          document.getElementById('quickBudgetTitle').textContent = isWeekly ? 'ตั้งงบรายสัปดาห์ (บาท)' : 'ตั้งงบรอบเดือน (บาท)';
+          document.getElementById('quickBudgetInput').value = isWeekly ? state.weeklyBudget : state.monthlyBudget;
+          openModal('quickBudgetModal');
+        });
+
+        document.getElementById('btnSaveQuickBudget').addEventListener('click', () => {
+          const val = Math.max(0, Number(document.getElementById('quickBudgetInput').value) || 0);
+          if (state.periodMode === 'weekly') state.weeklyBudget = val;
+          else state.monthlyBudget = val;
+          save();
+          closeModal('quickBudgetModal');
+          renderDashboard();
+          showToast('บันทึกงบประมาณเรียบร้อย');
+        });
+
+        document.getElementById('txTypeExpenseBtn').addEventListener('click', () => setTxType('expense'));
+        document.getElementById('txTypeIncomeBtn').addEventListener('click', () => setTxType('income'));
+
+        document.getElementById('txCategoryGrid').addEventListener('click', e => {
+          const pick = e.target.closest('[data-pickcat]');
+          if (!pick) return;
+          selectedCatId = pick.getAttribute('data-pickcat');
+          renderTxCatGrid(state.categories.filter(c => c.type === currentTxType));
+        });
+
+        document.querySelectorAll('[data-quick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const add = Number(btn.getAttribute('data-quick')) || 0;
+            const inp = document.getElementById('txAmountInput');
+            const cur = Number(inp.value) || 0;
+            inp.value = cur + add;
+          });
+        });
+
+        document.getElementById('btnToggleCalc').addEventListener('click', () => {
+          document.getElementById('calculatorBox').classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('[data-calc]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            calcExpr += btn.getAttribute('data-calc');
+            document.getElementById('calcExpressionDisplay').textContent = calcExpr;
+          });
+        });
+
+        document.getElementById('btnCalcClear').addEventListener('click', () => {
+          calcExpr = '';
+          document.getElementById('calcExpressionDisplay').textContent = '';
+          document.getElementById('calcResultDisplay').textContent = '0';
+        });
+
+        document.getElementById('btnCalcEq').addEventListener('click', evalCalc);
+
+        document.getElementById('btnSaveTx').addEventListener('click', () => {
+          const amt = Number(document.getElementById('txAmountInput').value);
+          if (!amt || amt <= 0) {
+            showToast('กรุณากรอกจำนวนเงินมากกว่า 0');
+            return;
+          }
+          const cats = state.categories.filter(c => c.type === currentTxType);
+          const catId = selectedCatId || (cats[0] ? cats[0].id : 'c1');
+          const dateVal = document.getElementById('txDateInput').value || todayISO();
+          const noteVal = document.getElementById('txNoteInput').value.trim();
+
+          state.transactions.unshift({
+            id: 'tx_' + Date.now(),
+            type: currentTxType,
+            amount: amt,
+            categoryId: catId,
+            date: dateVal,
+            note: noteVal
+          });
+          save();
+          closeModal('transactionModal');
+          renderAll();
+          showToast('บันทึกรายการเรียบร้อย');
+        });
+
+        document.getElementById('historyFilterType').addEventListener('change', renderHistory);
+        document.getElementById('historySearchInput').addEventListener('input', renderHistory);
+
+        document.addEventListener('click', e => {
+          const delTx = e.target.closest('[data-deltx]');
+          if (delTx) {
+            const id = delTx.getAttribute('data-deltx');
+            openConfirm('ต้องการลบรายการนี้ใช่หรือไม่?', () => {
+              state.transactions = state.transactions.filter(t => t.id !== id);
+              save();
+              renderAll();
+              showToast('ลบรายการแล้ว');
+            });
+            return;
+          }
+
+          const payBill = e.target.closest('[data-paybill]');
+          if (payBill) {
+            markBillPaid(payBill.getAttribute('data-paybill'));
+            return;
+          }
+
+          const unpayBill = e.target.closest('[data-unpaybill]');
+          if (unpayBill) {
+            unmarkBillPaid(unpayBill.getAttribute('data-unpaybill'));
+            return;
+          }
+
+          const icsBill = e.target.closest('[data-icsbill]');
+          if (icsBill) {
+            downloadICS(icsBill.getAttribute('data-icsbill'));
+            return;
+          }
+
+          const delBill = e.target.closest('[data-delbill]');
+          if (delBill) {
+            const id = delBill.getAttribute('data-delbill');
+            openConfirm('ต้องการลบบิลแจ้งเตือนนี้ใช่หรือไม่?', () => {
+              state.bills = state.bills.filter(b => b.id !== id);
+              save();
+              renderAll();
+              showToast('ลบบิลแล้ว');
+            });
+            return;
+          }
+
+          const editCat = e.target.closest('[data-editcat]');
+          if (editCat) {
+            const id = editCat.getAttribute('data-editcat');
+            const c = state.categories.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('catModalTitle').textContent = 'แก้ไขหัวข้อ / หมวดหมู่';
+            document.getElementById('editCategoryId').value = c.id;
+            document.getElementById('catTypeInput').value = c.type;
+            document.getElementById('catIconInput').value = c.icon;
+            document.getElementById('catNameInput').value = c.name;
+            openModal('categoryModal');
+            return;
+          }
+
+          const delCat = e.target.closest('[data-delcat]');
+          if (delCat) {
+            const id = delCat.getAttribute('data-delcat');
+            openConfirm('ต้องการลบหัวข้อนี้ใช่หรือไม่?', () => {
+              state.categories = state.categories.filter(c => c.id !== id);
+              save();
+              renderAll();
+              showToast('ลบหัวข้อแล้ว');
+            });
+          }
+        });
+
+        document.getElementById('btnOpenBillModal').addEventListener('click', () => {
+          const daySel = document.getElementById('billDueDayInput');
+          if (daySel.options.length === 0) {
+            for (let d = 1; d <= 31; d++) {
+              const opt = document.createElement('option');
+              opt.value = d;
+              opt.textContent = `วันที่ ${d}`;
+              daySel.appendChild(opt);
+            }
+          }
+          daySel.value = new Date().getDate();
+          document.getElementById('billNameInput').value = '';
+          document.getElementById('billAmountInput').value = '';
+
+          const catSel = document.getElementById('billCategorySelect');
+          const expCats = state.categories.filter(c => c.type === 'expense');
+          catSel.innerHTML = expCats.map(c => `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`).join('');
+          openModal('billModal');
+        });
+
+        document.getElementById('btnSaveBill').addEventListener('click', () => {
+          const name = document.getElementById('billNameInput').value.trim();
+          const amt = Number(document.getElementById('billAmountInput').value);
+          const dueDay = Number(document.getElementById('billDueDayInput').value) || 1;
+          const catId = document.getElementById('billCategorySelect').value;
+          if (!name) {
+            showToast('กรุณาระบุชื่อบิล');
+            return;
+          }
+          if (!amt || amt <= 0) {
+            showToast('กรุณาระบุยอดชำระมากกว่า 0');
+            return;
+          }
+          state.bills.push({
+            id: 'b_' + Date.now(),
+            name,
+            amount: amt,
+            dueDay,
+            categoryId: catId,
+            paidMonths: []
+          });
+          save();
+          closeModal('billModal');
+          renderAll();
+          showToast('เพิ่มบิลแจ้งเตือนเรียบร้อย');
+        });
+
+        document.getElementById('btnSaveBudgetSettings').addEventListener('click', () => {
+          state.weeklyBudget = Math.max(0, Number(document.getElementById('settingWeeklyBudget').value) || 0);
+          state.monthlyBudget = Math.max(0, Number(document.getElementById('settingMonthlyBudget').value) || 0);
+          state.cycleStartDay = Math.min(28, Math.max(1, Number(document.getElementById('settingCycleStartDay').value) || 1));
+          save();
+          renderAll();
+          showToast('บันทึกการตั้งค่างบประมาณเรียบร้อย');
+        });
+
+        document.getElementById('btnOpenCategoryModal').addEventListener('click', () => {
+          document.getElementById('catModalTitle').textContent = 'เพิ่มหัวข้อ / หมวดหมู่';
+          document.getElementById('editCategoryId').value = '';
+          document.getElementById('catTypeInput').value = 'expense';
+          document.getElementById('catIconInput').value = '🏷️';
+          document.getElementById('catNameInput').value = '';
+          openModal('categoryModal');
+        });
+
+        document.querySelectorAll('[data-emoji]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('catIconInput').value = btn.getAttribute('data-emoji');
+          });
+        });
+
+        document.getElementById('btnSaveCat').addEventListener('click', () => {
+          const editId = document.getElementById('editCategoryId').value;
+          const type = document.getElementById('catTypeInput').value;
+          const icon = document.getElementById('catIconInput').value.trim() || '🏷️';
+          const name = document.getElementById('catNameInput').value.trim();
+          if (!name) {
+            showToast('กรุณาระบุชื่อหัวข้อ');
+            return;
+          }
+          if (editId) {
+            const c = state.categories.find(x => x.id === editId);
+            if (c) {
+              c.type = type;
+              c.icon = icon;
+              c.name = name;
+            }
+          } else {
+            state.categories.push({
+              id: 'cat_' + Date.now(),
+              type,
+              icon,
+              name
+            });
+          }
+          save();
+          closeModal('categoryModal');
+          renderAll();
+          showToast('บันทึกหัวข้อเรียบร้อย');
+        });
+
+        document.getElementById('btnExportJSON').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `MoneyEazyDay-backup-${todayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว');
+        });
+
+        document.getElementById('inputImportJSON').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (parsed && typeof parsed === 'object') {
+                state = {
+                  ...state,
+                  ...parsed,
+                  initialized: true,
+                  categories: Array.isArray(parsed.categories) ? parsed.categories : state.categories,
+                  bills: Array.isArray(parsed.bills) ? parsed.bills : [],
+                  transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+                };
+                save();
+                renderAll();
+                showToast('กู้คืนข้อมูลเรียบร้อย');
+              }
+            } catch (err) {
+              showToast('ไฟล์สำรองข้อมูลไม่ถูกต้อง');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btnClearAllTx').addEventListener('click', () => {
+          openConfirm('ต้องการล้างรายการรายรับ-รายจ่ายทั้งหมดใช่หรือไม่? (หมวดหมู่และบิลจะยังอยู่)', () => {
+            state.transactions = [];
+            save();
+            renderAll();
+            showToast('ล้างรายการทั้งหมดแล้ว');
+          });
+        });
+      }
+
+      load();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
