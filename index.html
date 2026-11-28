@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MoneyEazyDay" />
+  <title>MoneyEazyDay — บัญชีรายรับ-รายจ่าย & แจ้งเตือนบิลรายวัน</title>
+  <style>
+    :root {
+      --bg-outer: #e2e8f0;
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --amber-600: #d97706;
+      --amber-500: #f59e0b;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+      --rose-600: #e11d48;
+      --rose-500: #f43f5e;
+      --rose-100: #ffe4e6;
+      --rose-50: #fff1f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Sukhumvit Set", "Kanit", "Prompt", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--slate-900);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 92px;
+      position: relative;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--slate-900);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--slate-700);
+      z-index: 10000;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .app-header {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 18px 18px 20px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #34d399 0%, #0d9488 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title span.accent {
+      color: #34d399;
+    }
+
+    .profile-pill {
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      color: #a7f3d0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .header-date {
+      font-size: 11px;
+      color: var(--slate-400);
+      margin-top: 3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-icon-round {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .btn-mode {
+      background: var(--emerald-600);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.35);
+    }
+
+    .btn-mode:active {
+      background: var(--emerald-700);
+    }
+
+    .period-switch {
+      margin-top: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 4px;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .period-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      transition: 0.15s;
+    }
+
+    .period-btn.active {
+      background: #ffffff;
+      color: var(--slate-900);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .tab-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--slate-100);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+
+    .muted-xs {
+      font-size: 11px;
+      color: var(--slate-400);
+    }
+
+    .btn-chip-emerald {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    .budget-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .budget-big {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--slate-900);
+    }
+
+    .budget-big.over {
+      color: var(--rose-600);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: var(--slate-100);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--emerald-500);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.warn {
+      background: var(--amber-500);
+    }
+
+    .progress-fill.danger {
+      background: var(--rose-500);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 6px;
+    }
+
+    .safe-box {
+      margin-top: 14px;
+      background: var(--emerald-50);
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .safe-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .safe-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--emerald-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .safe-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--emerald-700);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .summary-box {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 13px 10px;
+      border: 1px solid var(--slate-100);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .summary-val {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .text-green { color: var(--emerald-600); }
+    .text-red { color: var(--rose-600); }
+
+    .alert-section {
+      padding: 14px 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bill-alert {
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+    }
+
+    .bill-alert.urgent {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      color: #ffffff;
+    }
+
+    .bill-alert.soon {
+      background: var(--amber-50);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+    }
+
+    .btn-pay-now {
+      background: #ffffff;
+      color: var(--slate-900);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .cat-bar-item {
+      margin-top: 10px;
+    }
+
+    .cat-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tx-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--slate-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .tx-icon.inc {
+      background: var(--emerald-50);
+    }
+
+    .tx-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-800);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--slate-900);
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--emerald-500);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--emerald-600);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-dark {
+      width: 100%;
+      background: var(--slate-900);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px;
+      border-radius: 12px;
+    }
+
+    .btn-amber {
+      background: var(--amber-500);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-top: 1px solid var(--slate-200);
+      padding: 8px 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--slate-400);
+      width: 64px;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: var(--emerald-600);
+      font-weight: 700;
+    }
+
+    .nav-fab {
+      width: 54px;
+      height: 54px;
+      margin-top: -28px;
+      border-radius: 50%;
+      background: var(--emerald-600);
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid var(--bg-app);
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.38);
+    }
+
+    .nav-dot {
+      position: absolute;
+      top: 0;
+      right: 14px;
+      width: 9px;
+      height: 9px;
+      background: var(--amber-500);
+      border-radius: 50%;
+      border: 2px solid #fff;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 410px;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .btn-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--slate-100);
+      color: var(--slate-600);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-height: 165px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+
+    .cat-option {
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      background: #fff;
+      color: var(--slate-700);
+    }
+
+    .cat-option.selected {
+      border-color: var(--emerald-600);
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      font-weight: 700;
+    }
+
+    .calc-panel {
+      background: var(--slate-900);
+      color: #fff;
+      padding: 12px;
+      border-radius: 16px;
+      margin-top: 8px;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .calc-key {
+      background: var(--slate-800);
+      color: #fff;
+      padding: 10px 0;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .calc-key.op { background: var(--amber-600); }
+    .calc-key.eq { background: var(--emerald-600); }
+    .calc-key.clr { background: var(--rose-600); }
+
+    .preset-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px;
+      border-radius: 16px;
+      border: 1px solid var(--slate-200);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn:active {
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toastBanner" class="toast hidden"></div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <div class="brand-logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#022c22" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="2" x2="12" y2="22"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              <span>Money<span class="accent">Eazy</span>Day</span>
+              <span id="profileBadge" class="profile-pill">นักศึกษา</span>
+            </div>
+            <div id="headerDateText" class="header-date">วันนี้</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="btnNotify" class="btn-icon-round" title="เปิดแจ้งเตือน">🔔</button>
+          <button type="button" id="btnOpenMode" class="btn-mode">เปลี่ยนโหมด</button>
+        </div>
+      </div>
+
+      <div class="period-switch">
+        <button type="button" id="btnPeriodWeekly" class="period-btn active">รายสัปดาห์ (จ.–อา.)</button>
+        <button type="button" id="btnPeriodMonthly" class="period-btn">รายเดือน (รอบบิล)</button>
+      </div>
+    </header>
+
+    <!-- DAILY BILL ALERTS -->
+    <section id="billAlertContainer" class="alert-section hidden"></section>
+
+    <!-- TAB 1: DASHBOARD -->
+    <main id="tab-dashboard" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div id="periodTitle" style="font-size:12px; font-weight:600; color:var(--slate-500);">งบคงเหลือสัปดาห์นี้</div>
+            <div id="periodRangeLabel" class="muted-xs" style="margin-top:2px;">-</div>
+          </div>
+          <button type="button" id="btnQuickBudget" class="btn-chip-emerald">✏️ ตั้งงบ</button>
+        </div>
+
+        <div class="budget-row">
+          <div>
+            <span id="remainingBudgetAmount" class="budget-big">0</span>
+            <span style="font-size:13px; color:var(--slate-500); margin-left:4px;">บาท</span>
+          </div>
+          <div style="text-align:right;">
+            <div class="muted-xs">งบตั้งไว้</div>
+            <div id="totalBudgetAmount" style="font-size:14px; font-weight:700; color:var(--slate-700);">0 ฿</div>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="budgetProgressBar" class="progress-fill" style="width:0%;"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="budgetUsedText">ใช้ไป 0 ฿ (0%)</span>
+          <span id="daysLeftText">เหลืออีก - วัน</span>
+        </div>
+
+        <div class="safe-box">
+          <div class="safe-left">
+            <div class="safe-icon">💡</div>
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--slate-800);">ใช้ได้เฉลี่ยวันละ (Safe-to-Spend)</div>
+              <div class="muted-xs">งบคงเหลือ ÷ วันที่เหลือในรอบนี้</div>
+            </div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <span id="dailySafeAmount" class="safe-val">0</span>
+            <span style="font-size:11px; color:var(--slate-500);">฿/วัน</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="muted-xs">รายรับรอบนี้</div>
+          <div id="periodIncomeText" class="summary-val text-green">+0 ฿</div>
+        </div>
+        <div class="summary-box">
+          <div class="muted-xs">รายจ่ายรอบนี้</div>
+          <div id="periodExpenseText" class="summary-val text-red">-0 ฿</div>
+        </div>
+        <div class="summary-box">
+          <div class="muted-xs">คงเหลือสุทธิ</div>
+          <div id="periodNetText" class="summary-val">0 ฿</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header" style="margin-bottom:8px;">
+          <h2 class="card-title">สัดส่วนรายจ่ายตามหมวดหมู่</h2>
+          <span class="muted-xs">รอบปัจจุบัน</span>
+        </div>
+        <div id="categoryBreakdownList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header" style="margin-bottom:6px;">
+          <h2 class="card-title">รายการล่าสุด</h2>
+          <button type="button" id="btnSeeAllHistory" style="font-size:12px; font-weight:600; color:var(--emerald-600);">ดูทั้งหมด →</button>
+        </div>
+        <div id="recentTransactionsList"></div>
+      </div>
+    </main>
+
+    <!-- TAB 2: HISTORY -->
+    <main id="tab-history" class="tab-content hidden">
+      <div class="card">
+        <div class="card-header" style="margin-bottom:12px;">
+          <h2 class="card-title" style="font-size:16px;">ประวัติรายรับ-รายจ่าย</h2>
+          <select id="historyFilterType" class="input-field" style="width:auto; padding:6px 10px; font-size:12px;">
+            <option value="all">ทั้งหมด</option>
+            <option value="expense">เฉพาะรายจ่าย</option>
+            <option value="income">เฉพาะรายรับ</option>
+          </select>
+        </div>
+        <input type="text" id="historySearchInput" class="input-field" placeholder="ค้นหาชื่อรายการหรือหมวดหมู่..." />
+        <div id="fullTransactionsList" style="margin-top:10px;"></div>
+      </div>
+    </main>
+
+    <!-- TAB 3: BILLS -->
+    <main id="tab-bills" class="tab-content hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" style="font-size:16px;">บิล & แจ้งเตือนประจำเดือน</h2>
+            <p class="muted-xs" style="margin-top:2px;">แจ้งเตือนอัตโนมัติเมื่อถึงวันครบกำหนด</p>
+          </div>
+          <button type="button" id="btnOpenBillModal" class="btn-amber">+ เพิ่มบิล</button>
+        </div>
+
+        <div style="margin-top:14px; background:var(--amber-50); border:1px solid #fde68a; border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#92400e;">
+          <span>รวมบิลประจำเดือนนี้:</span>
+          <strong id="totalMonthlyBillsText" style="font-size:14px;">0 ฿</strong>
+        </div>
+
+        <div id="billsListContainer" style="margin-top:14px; display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </main>
+
+    <!-- TAB 4: SETTINGS & CATEGORIES -->
+    <main id="tab-settings" class="tab-content hidden">
+      <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+        <h2 class="card-title" style="font-size:16px;">ตั้งค่างบประมาณ & รอบบัญชี</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label class="muted-xs" style="display:block; margin-bottom:4px;">งบรายสัปดาห์ (บาท)</label>
+            <input type="number" id="settingWeeklyBudget" class="input-field" />
+          </div>
+          <div>
+            <label class="muted-xs" style="display:block; margin-bottom:4px;">งบรายเดือน (บาท)</label>
+            <input type="number" id="settingMonthlyBudget" class="input-field" />
+          </div>
+        </div>
+        <div>
+          <label class="muted-xs" style="display:block; margin-bottom:4px;">วันที่เริ่มรอบเดือน (เช่น วันที่ 1 หรือวันเงินเดือนออก 25)</label>
+          <select id="settingCycleStartDay" class="input-field"></select>
+        </div>
+        <button type="button" id="btnSaveBudgetSettings" class="btn-dark">บันทึกการตั้งค่างบประมาณ</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header" style="margin-bottom:12px;">
+          <div>
+            <h2 class="card-title" style="font-size:16px;">จัดการหัวข้อ / หมวดหมู่เอง</h2>
+            <p class="muted-xs">เพิ่ม แก้ไข หรือลบหมวดหมู่ได้ตามต้องการ</p>
+          </div>
+          <button type="button" id="btnOpenCategoryModal" class="btn-mode">+ เพิ่มหัวข้อ</button>
+        </div>
+        <div id="settingsCategoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+        <h2 class="card-title" style="font-size:16px;">สำรองข้อมูล & เพิ่มลงหน้าจอมือถือ</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" id="btnExportJSON" style="background:var(--slate-100); color:var(--slate-700); font-size:12px; font-weight:600; padding:10px; border-radius:12px;">⬇️ สำรองข้อมูล (JSON)</button>
+          <label style="background:var(--slate-100); color:var(--slate-700); font-size:12px; font-weight:600; padding:10px; border-radius:12px; text-align:center; cursor:pointer;">
+            ⬆️ กู้คืนข้อมูล
+            <input type="file" id="inputImportJSON" accept=".json" class="hidden" />
+          </label>
+        </div>
+        <button type="button" id="btnClearAllTx" style="background:var(--rose-50); color:var(--rose-600); font-size:12px; font-weight:600; padding:10px; border-radius:12px;">🗑️ ล้างรายการทั้งหมด (คงหมวดหมู่ไว้)</button>
+        <div style="background:var(--slate-50); border-radius:12px; padding:10px 12px; font-size:11px; color:var(--slate-500); line-height:1.6;">
+          <strong style="color:var(--slate-700);">วิธีเพิ่ม MoneyEazyDay ลงหน้าจอหลักมือถือ:</strong><br/>
+          - <strong>iPhone (Safari):</strong> กดปุ่ม แชร์ (Share) ด้านล่าง → เลือก <em>"เพิ่มไปยังหน้าจอโฮม"</em><br/>
+          - <strong>Android (Chrome):</strong> กดจุด 3 จุดมุมขวาบน → เลือก <em>"เพิ่มลงในหน้าจอหลัก"</em>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button type="button" data-tab="dashboard" id="nav-dashboard" class="nav-btn active">
+        <span style="font-size:18px;">📊</span><span>ภาพรวม</span>
+      </button>
+      <button type="button" data-tab="history" id="nav-history" class="nav-btn">
+        <span style="font-size:18px;">🧾</span><span>ประวัติ</span>
+      </button>
+      <button type="button" id="btnAddTxFab" class="nav-fab">+</button>
+      <button type="button" data-tab="bills" id="nav-bills" class="nav-btn">
+        <span style="font-size:18px;">⏰</span><span>บิลแจ้งเตือน</span>
+        <span id="navBillDot" class="nav-dot hidden"></span>
+      </button>
+      <button type="button" data-tab="settings" id="nav-settings" class="nav-btn">
+        <span style="font-size:18px;">⚙️</span><span>หัวข้อ/ตั้งค่า</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: ADD TRANSACTION + CALCULATOR -->
+  <div id="transactionModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 style="font-size:16px; font-weight:700;">บันทึกรายการใหม่</h3>
+        <button type="button" data-close="transactionModal" class="btn-close">✕</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--slate-100); padding:4px; border-radius:12px; margin-bottom:14px;">
+        <button type="button" id="txTypeExpenseBtn" style="padding:8px; border-radius:9px; font-size:12px; font-weight:700; background:var(--rose-500); color:#fff;">รายจ่าย (-)</button>
+        <button type="button" id="txTypeIncomeBtn" style="padding:8px; border-radius:9px; font-size:12px; font-weight:700; color:var(--slate-600);">รายรับ (+)</button>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <label class="muted-xs">จำนวนเงิน (บาท)</label>
+          <button type="button" id="btnToggleCalc" style="font-size:12px; font-weight:600; color:var(--emerald-600);">🧮 เครื่องคิดเลข</button>
+        </div>
+        <input type="number" inputmode="decimal" step="0.01" id="txAmountInput" placeholder="0.00" class="input-field" style="font-size:24px; font-weight:800; text-align:right; padding:12px;" />
+
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px;">
+          <button type="button" data-quick="20" class="quick-amt" style="background:var(--slate-100); padding:7px; border-radius:8px; font-size:12px; font-weight:600;">+20</button>
+          <button type="button" data-quick="50" class="quick-amt" style="background:var(--slate-100); padding:7px; border-radius:8px; font-size:12px; font-weight:600;">+50</button>
+          <button type="button" data-quick="100" class="quick-amt" style="background:var(--slate-100); padding:7px; border-radius:8px; font-size:12px; font-weight:600;">+100</button>
+          <button type="button" data-quick="500" class="quick-amt" style="background:var(--slate-100); padding:7px; border-radius:8px; font-size:12px; font-weight:600;">+500</button>
+        </div>
+
+        <div id="calculatorBox" class="calc-panel hidden">
+          <div id="calcExpressionDisplay" style="text-align:right; font-size:11px; color:var(--slate-400); min-height:16px;"></div>
+          <div id="calcResultDisplay" style="text-align:right; font-size:18px; font-weight:800;">0</div>
+          <div class="calc-grid">
+            <button type="button" data-calc="7" class="calc-key">7</button>
+            <button type="button" data-calc="8" class="calc-key">8</button>
+            <button type="button" data-calc="9" class="calc-key">9</button>
+            <button type="button" data-calc="/" class="calc-key op">÷</button>
+            <button type="button" data-calc="4" class="calc-key">4</button>
+            <button type="button" data-calc="5" class="calc-key">5</button>
+            <button type="button" data-calc="6" class="calc-key">6</button>
+            <button type="button" data-calc="*" class="calc-key op">×</button>
+            <button type="button" data-calc="1" class="calc-key">1</button>
+            <button type="button" data-calc="2" class="calc-key">2</button>
+            <button type="button" data-calc="3" class="calc-key">3</button>
+            <button type="button" data-calc="-" class="calc-key op">-</button>
+            <button type="button" id="btnCalcClear" class="calc-key clr">C</button>
+            <button type="button" data-calc="0" class="calc-key">0</button>
+            <button type="button" id="btnCalcEq" class="calc-key eq">=</button>
+            <button type="button" data-calc="+" class="calc-key op">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label class="muted-xs">เลือกหมวดหมู่</label>
+        <div id="txCategoryGrid" class="cat-grid"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+        <div>
+          <label class="muted-xs" style="display:block; margin-bottom:4px;">วันที่</label>
+          <input type="date" id="txDateInput" class="input-field" style="font-size:12px;" />
+        </div>
+        <div>
+          <label class="muted-xs" style="display:block; margin-bottom:4px;">บันทึกเพิ่มเติม</label>
+          <input type="text" id="txNoteInput" placeholder="เช่น ข้าวมันไก่, ค่ารถ" class="input-field" style="font-size:12px;" />
+        </div>
+      </div>
+
+      <button type="button" id="btnSaveTx" class="btn-primary">บันทึกรายการ</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD BILL -->
+  <div id="billModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 style="font-size:16px; font-weight:700;">ตั้งค่าบิลแจ้งเตือนรายเดือน</h3>
+        <button type="button" data-close="billModal" class="btn-close">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label class="muted-xs" style="display:block; margin-bottom:4px;">ชื่อรายการบิล (เช่น ค่าอินเทอร์เน็ต, ค่าหอพัก)</label>
+          <input type="text" id="billNameInput" placeholder="ระบุชื่อค่าใช้จ่าย..." class="input-field" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label class="muted-xs" style="display:block; margin-bottom:4px;">จำนวนเงิน (บาท)</label>
+            <input type="number" inputmode="decimal" id="billAmountInput" placeholder="0" class="input-field" />
+          </div>
+          <div>
+            <label class="muted-xs" style="display:block; margin-bottom:4px;">จ่ายทุกวันที่ (1–31)</label>
+            <select id="billDueDayInput" class="input-field"></select>
+          </div>
+        </div>
+        <div>
+          <label class="muted-xs" style="display:block; margin-bottom:4px;">ผูกกับหมวดหมู่รายจ่าย</label>
+          <select id="billCategorySelect" class="input-field"></select>
+        </div>
+        <button type="button" id="btnSaveBill" class="btn-amber" style="width:100%; padding:12px; font-size:13px;">บันทึกการแจ้งเตือนบิล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD / EDIT CATEGORY -->
+  <div id="categoryModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 id="catModalTitle" style="font-size:16px; font-weight:700;">เพิ่มหัวข้อ / หมวดหมู่</h3>
+        <button type="button" data-close="categoryModal" class="btn-close">✕</button>
+      </div>
+      <input type="hidden" id="editCategoryId" />
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label class="muted-xs" style="display:block; margin-bottom:4px;">ประเภท</label>
+          <select id="catTypeInput" class="input-field">
+            <option value="expense">รายจ่าย</option>
+            <option value="income">รายรับ</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:72px 1fr; gap:8px;">
+          <div>
+            <label class="muted-xs" style="display:block; margin-bottom:4px;">ไอคอน</label>
+            <input type="text" id="catIconInput" value="🏷️" maxlength="4" class="input-field" style="text-align:center; font-size:18px; padding:8px;" />
+          </div>
+          <div>
+            <label class="muted-xs" style="display:block; margin-bottom:4px;">ชื่อหัวข้อ</label>
+            <input type="text" id="catNameInput" placeholder="เช่น ค่ากาแฟ, ค่าฟิตเนส" class="input-field" />
+          </div>
+        </div>
+        <div id="emojiPickerRow" style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" data-emoji="🍜" style="background:var(--slate-100); padding:6px 8px; border-radius:8px;">🍜</button>
+          <button type="button" data-emoji="☕" style="background:var(--slate-100); padding:6px 8px; border-radius:8px;">☕</button>
+          <button type="button" data-emoji="🚌" style="background:var(--slate-100); padding:6px 8px; border-radius:8px;">🚌</button>
+          <button type="button" data-emoji="🏠" style="background:var(--slate-100); padding:6px 8px; border-radius:8px;">🏠</button>
+          <button type="button" data-emoji="📱" style="background:var(--slate-100); padding:6px 8px; border-radius:8px;">📱</button>
+          <button type="button" data-emoji="📚" style="background:var(--slate-100); padding:6px 8px; border-radius:8px;">📚</button>
+          <button type="button" data-emoji="🛍️" style="background:var(--slate-100); padding:6px 8px; border-radius:8px;">🛍️</button>
+          <button type="button" data-emoji="💪" style="background:var(--slate-100); padding:6px 8px; border-radius:8px;">💪</button>
+          <button type="button" data-emoji="💰" style="background:var(--slate-100); padding:6px 8px; border-radius:8px;">💰</button>
+          <button type="button" data-emoji="📈" style="background:var(--slate-100); padding:6px 8px; border-radius:8px;">📈</button>
+        </div>
+        <button type="button" id="btnSaveCat" class="btn-primary">บันทึกหัวข้อ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PROFILE PRESET SELECTOR -->
+  <div id="profileModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 style="font-size:17px; font-weight:800;">เลือกโหมด <span style="color:var(--emerald-600);">MoneyEazyDay</span></h3>
+        <button type="button" data-close="profileModal" class="btn-close">✕</button>
+      </div>
+      <p class="muted-xs" style="margin-bottom:14px; line-height:1.5;">เลือกโปรไฟล์เริ่มต้นที่ตรงกับการใช้งาน (แก้ไขหัวข้อและงบเองได้ภายหลังทั้งหมด)</p>
+
+      <button type="button" data-preset="student" class="preset-btn">
+        <span style="font-size:26px;">🎓</span>
+        <div>
+          <div style="font-size:14px; font-weight:700; color:var(--slate-800);">นักศึกษา (Student)</div>
+          <div class="muted-xs">เน้นคุมงบรายสัปดาห์ (1,500 ฿/สัปดาห์) ค่าอาหาร ค่าหอ ค่าชีท</div>
+        </div>
+      </button>
+
+      <button type="button" data-preset="office" class="preset-btn">
+        <span style="font-size:26px;">💼</span>
+        <div>
+          <div style="font-size:14px; font-weight:700; color:var(--slate-800);">พนักงานออฟฟิศ (Office Worker)</div>
+          <div class="muted-xs">รอบบัญชีเริ่มวันที่ 25 (วันเงินเดือนออก) แยกบิล/ค่าห้อง/ออมเงิน</div>
+        </div>
+      </button>
+
+      <button type="button" data-preset="general" class="preset-btn">
+        <span style="font-size:26px;">🏠</span>
+        <div>
+          <div style="font-size:14px; font-weight:700; color:var(--slate-800);">คนทั่วไป / อาชีพอิสระ (General)</div>
+          <div class="muted-xs">รอบวันที่ 1–31 รองรับรายรับหลายทางและค่าใช้จ่ายในชีวิตประจำวัน</div>
+        </div>
+      </button>
+
+      <button type="button" data-preset="blank" class="preset-btn" style="border-style:dashed;">
+        <span style="font-size:26px;">✨</span>
+        <div>
+          <div style="font-size:14px; font-weight:700; color:var(--slate-700);">เริ่มจากหน้าว่าง (ตั้งค่าเองทั้งหมด)</div>
+          <div class="muted-xs">ล้างข้อมูลตัวอย่างออกทั้งหมดเพื่อเริ่มจดจริงทันที</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 5: QUICK BUDGET EDIT -->
+  <div id="quickBudgetModal" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width:340px;">
+      <div class="modal-top">
+        <h3 id="quickBudgetTitle" style="font-size:16px; font-weight:700;">ตั้งงบประมาณ</h3>
+        <button type="button" data-close="quickBudgetModal" class="btn-close">✕</button>
+      </div>
+      <input type="number" inputmode="decimal" id="quickBudgetInput" class="input-field" style="font-size:24px; font-weight:800; text-align:right; margin-bottom:14px;" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" data-close="quickBudgetModal" style="padding:10px; border-radius:12px; background:var(--slate-100); color:var(--slate-600); font-size:12px; font-weight:700;">ยกเลิก</button>
+        <button type="button" id="btnSaveQuickBudget" style="padding:10px; border-radius:12px; background:var(--emerald-600); color:#fff; font-size:12px; font-weight:700;">บันทึกงบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: CONFIRM DIALOG -->
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width:340px;">
+      <h3 style="font-size:16px; font-weight:700; margin-bottom:8px;">ยืนยันการทำรายการ</h3>
+      <p id="confirmModalMessage" style="font-size:12px; color:var(--slate-600); margin-bottom:18px; line-height:1.5;">คุณต้องการดำเนินการต่อใช่หรือไม่?</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" data-close="confirmModal" style="padding:10px; border-radius:12px; background:var(--slate-100); color:var(--slate-600); font-size:12px; font-weight:700;">ยกเลิก</button>
+        <button type="button" id="confirmModalYesBtn" style="padding:10px; border-radius:12px; background:var(--rose-600); color:#fff; font-size:12px; font-weight:700;">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'moneyeazyday_v1';
+      const memStore = {};
+      let toastTimer = null;
+
+      function getStore(k) {
+        try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+      }
+      function setStore(k, v) {
+        try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = v; }
+      }
+      function showToast(msg) {
+        const el = document.getElementById('toastBanner');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+      }
+
+      let state = {
+        initialized: false,
+        profileName: 'นักศึกษา',
+        periodMode: 'weekly',
+        weeklyBudget: 1500,
+        monthlyBudget: 6500,
+        cycleStartDay: 1,
+        categories: [],
+        bills: [],
+        transactions: []
+      };
+
+      let currentTxType = 'expense';
+      let selectedCatId = '';
+      let calcExpr = '';
+
+      function esc(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function money(n) {
+        return Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }  function currentYM() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }  function save() { setStore(STORAGE_KEY, JSON.stringify(state)); }  function openModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); }  function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }  function openConfirm(msg, onYes) { document.getElementById('confirmModalMessage').textContent = msg; const btn = document.getElementById('confirmModalYesBtn'); btn.onclick = function () { closeModal('confirmModal'); onYes(); }; openModal('confirmModal'); }  function applyPreset(type, silent) { const today = todayISO(); const day = new Date().getDate();  if (type === 'student') { state.profileName = 'นักศึกษา'; state.periodMode = 'weekly'; state.weeklyBudget = 1500; state.monthlyBudget = 6500; state.cycleStartDay = 1; state.categories = [ { id: 'c1', name: 'ค่าอาหาร/เครื่องดื่ม', icon: '🍜', type: 'expense' }, { id: 'c2', name: 'ค่าเดินทาง/วิน/รถเมล์', icon: '🚌', type: 'expense' }, { id: 'c3', name: 'ค่าหอพัก/น้ำไฟ', icon: '🏠', type: 'expense' }, { id: 'c4', name: 'ค่าชีท/อุปกรณ์เรียน', icon: '📚', type: 'expense' }, { id: 'c5', name: 'ค่าเน็ต/โทรศัพท์', icon: '📱', type: 'expense' }, { id: 'c6', name: 'ของใช้/สังสรรค์', icon: '🛍️', type: 'expense' }, { id: 'i1', name: 'เงินจากที่บ้าน', icon: '💰', type: 'income' }, { id: 'i2', name: 'รายได้พาร์ทไทม์', icon: '💼', type: 'income' } ]; state.bills = [ { id: 'b1', name: 'ค่าอินเทอร์เน็ตมือถือ', amount: 299, dueDay: day, categoryId: 'c5', paidMonths: [] }, { id: 'b2', name: 'ค่าหอพักประจำเดือน', amount: 3500, dueDay: Math.min(28, day + 3), categoryId: 'c3', paidMonths: [] } ]; state.transactions = [ { id: 't1', type: 'income', amount: 1500, categoryId: 'i1', date: today, note: 'งบรายสัปดาห์' }, { id: 't2', type: 'expense', amount: 65, categoryId: 'c1', date: today, note: 'ข้าวกะเพราไก่ไข่ต้ม' }, { id: 't3', type: 'expense', amount: 30, categoryId: 'c2', date: today, note: 'ค่ารถเดินทางไปเรียน' } ]; } else if (type === 'office') { state.profileName = 'พนักงานออฟฟิศ'; state.periodMode = 'monthly'; state.weeklyBudget = 2500; state.monthlyBudget = 15000; state.cycleStartDay = 25; state.categories = [ { id: 'c1', name: 'อาหาร & กาแฟ', icon: '☕', type: 'expense' }, { id: 'c2', name: 'เดินทาง/BTS/น้ำมัน', icon: '🚆', type: 'expense' }, { id: 'c3', name: 'ค่าห้อง/ผ่อนที่พัก', icon: '🏢', type: 'expense' }, { id: 'c4', name: 'บิล/บัตรเครดิต', icon: '💳', type: 'expense' }, { id: 'c5', name: 'ออมเงิน/ลงทุน', icon: '📈', type: 'expense' }, { id: 'c6', name: 'ช้อปปิ้ง/ไลฟ์สไตล์', icon: '🛍️', type: 'expense' }, { id: 'i1', name: 'เงินเดือน', icon: '💵', type: 'income' }, { id: 'i2', name: 'OT / โบนัส / เสริม', icon: '✨', type: 'income' } ]; state.bills = [ { id: 'b1', name: 'ค่าอินเทอร์เน็ตไฟเบอร์', amount: 590, dueDay: day, categoryId: 'c4', paidMonths: [] }, { id: 'b2', name: 'ค่าผ่อนคอนโด/ค่าเช่า', amount: 7500, dueDay: 28, categoryId: 'c3', paidMonths: [] } ]; state.transactions = [ { id: 't1', type: 'income', amount: 28000, categoryId: 'i1', date: today, note: 'เงินเดือนเข้า' }, { id: 't2', type: 'expense', amount: 120, categoryId: 'c1', date: today, note: 'ข้าวกลางวัน + กาแฟ' }, { id: 't3', type: 'expense', amount: 88, categoryId: 'c2', date: today, note: 'ค่าเดินทาง BTS' } ]; } else if (type === 'general') { state.profileName = 'คนทั่วไป/อิสระ'; state.periodMode = 'monthly'; state.weeklyBudget = 2000; state.monthlyBudget = 10000; state.cycleStartDay = 1; state.categories = [ { id: 'c1', name: 'อาหารและเครื่องดื่ม', icon: '🍜', type: 'expense' }, { id: 'c2', name: 'ค่าเดินทาง', icon: '🛵', type: 'expense' }, { id: 'c3', name: 'ค่าน้ำ/ค่าไฟ/ค่าเน็ต', icon: '💡', type: 'expense' }, { id: 'c4', name: 'ของใช้ในบ้าน/ส่วนตัว', icon: '🧴', type: 'expense' }, { id: 'c5', name: 'สุขภาพ/ออกกำลังกาย', icon: '💪', type: 'expense' }, { id: 'i1', name: 'รายรับหลัก', icon: '💰', type: 'income' }, { id: 'i2', name: 'งานฟรีแลนซ์/ขายของ', icon: '🚀', type: 'income' } ]; state.bills = [ { id: 'b1', name: 'ค่าโทรศัพท์รายเดือน', amount: 399, dueDay: day, categoryId: 'c3', paidMonths: [] } ]; state.transactions = [ { id: 't1', type: 'income', amount: 12000, categoryId: 'i1', date: today, note: 'รายรับตั้งต้น' }, { id: 't2', type: 'expense', amount: 85, categoryId: 'c1', date: today, note: 'ค่าอาหาร' } ]; } else { state.profileName = 'กำหนดเอง'; state.periodMode = 'weekly'; state.weeklyBudget = 2000; state.monthlyBudget = 8000; state.cycleStartDay = 1; state.categories = [ { id: 'c1', name: 'ค่าอาหาร', icon: '🍜', type: 'expense' }, { id: 'c2', name: 'ค่าเดินทาง', icon: '🚌', type: 'expense' }, { id: 'c3', name: 'บิล/ค่าใช้จ่ายประจำ', icon: '🧾', type: 'expense' }, { id: 'i1', name: 'รายรับ', icon: '💰', type: 'income' } ]; state.bills = []; state.transactions = []; }  state.initialized = true; save(); if (!silent) { closeModal('profileModal'); showToast(`เปลี่ยนเป็นโหมด "${state.profileName}" เรียบร้อย`);
+        }
+        renderAll();
+      }
+
+      function load() {
+        const raw = getStore(STORAGE_KEY);
+        if (raw) {
+          try {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              state = {
+                ...state,
+                ...p,
+                categories: Array.isArray(p.categories) ? p.categories : [],
+                bills: Array.isArray(p.bills) ? p.bills : [],
+                transactions: Array.isArray(p.transactions) ? p.transactions : []
+              };
+            }
+          } catch (e) {}
+        }
+        if (!state.initialized || state.categories.length === 0) {
+          applyPreset('student', true);
+        }
+      }
+
+      function getPeriodRange() {
+        const now = new Date();
+        const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const msDay = 86400000;
+
+        if (state.periodMode === 'weekly') {
+          const dow = todayMid.getDay();
+          const diffMon = dow === 0 ? -6 : 1 - dow;
+          const start = new Date(todayMid);
+          start.setDate(todayMid.getDate() + diffMon);
+          const end = new Date(start);
+          end.setDate(start.getDate() + 6);
+          end.setHours(23, 59, 59, 999);
+          const daysLeft = Math.max(1, Math.floor((new Date(end.getFullYear(), end.getMonth(), end.getDate()) - todayMid) / msDay) + 1);
+          return {
+            start, end, daysLeft,
+            budget: Number(state.weeklyBudget) || 0,
+            title: 'งบคงเหลือสัปดาห์นี้ (จ.–อา.)',
+            label: `${start.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} –${end.toLocaleDateString('th-
